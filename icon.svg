@@ -1,0 +1,8 @@
+<svg viewBox="0 0 512 512" width="512" height="512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Icône de l'app PC Retake AI : les deux chevrons (même logo que l'icône du site), en carré aux coins arrondis (style Windows 11). -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="#0F1923"/>
+  <g transform="translate(256 256) scale(3.6) translate(-53 -50)">
+    <path fill="#FF4655" d="M10 18h20l30 32-30 32H10l30-32z"/>
+    <path fill="#ECE8E1" d="M46 18h20l30 32-30 32H46l30-32z"/>
+  </g>
+</svg>
