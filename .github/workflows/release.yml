@@ -14,6 +14,9 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npx electron-builder --win nsis --publish always
+      # Fabriquer puis publier séparément : electron-builder envoie ses fichiers en parallèle
+      # et peut créer deux versions pour la même étiquette (arrivé avec la 1.2.0).
+      - run: npx electron-builder --win nsis --publish never
+      - run: gh release create $env:GITHUB_REF_NAME release/Retake-AI-Setup.exe release/Retake-AI-Setup.exe.blockmap release/latest.yml --verify-tag --title "Retake AI $env:GITHUB_REF_NAME" --notes "Application Windows Retake AI."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,7 +1,7 @@
 {
   "name": "retake-ai-desktop",
   "productName": "Retake AI",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "App PC de Retake AI : coquille autour du site en ligne.",
   "main": "main.js",
   "private": true,
