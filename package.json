@@ -11,7 +11,7 @@
     "dist:store": "electron-builder --win appx"
   },
   "build": {
-    "appId": "app.valorantaicoach.desktop",
+    "appId": "app.retakeai.desktop",
     "productName": "Retake AI",
     "electronDist": "node_modules/electron/dist",
     "publish": {
@@ -39,6 +39,7 @@
     },
     "nsis": {
       "oneClick": true,
+      "guid": "0d2449b2-e1d7-5e5e-a8a3-15622d0efdff",
       "perMachine": false,
       "shortcutName": "Retake AI",
       "createDesktopShortcut": true
@@ -47,15 +48,15 @@
       "applicationId": "AICoach",
       "identityName": "ValorantAICoach.ValorantAICoach",
       "publisher": "CN=26E8192B-5A69-41F0-AAA0-A15D783E8D0F",
-      "publisherDisplayName": "Valorant AI Coach",
-      "displayName": "Valorant AI Coach",
+      "publisherDisplayName": "Retake AI",
+      "displayName": "Retake AI",
       "backgroundColor": "#0F1923",
       "languages": [
         "fr-FR",
         "en-US"
       ],
       "addAutoLaunchExtension": true,
-      "artifactName": "AI-Coach-Store.${ext}"
+      "artifactName": "Retake-AI-Store.${ext}"
     }
   },
   "devDependencies": {

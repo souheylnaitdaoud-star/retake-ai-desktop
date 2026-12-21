@@ -4,6 +4,7 @@
 // démarrage avec Windows, icône près de l'horloge, notifications après les parties,
 // mise à jour automatique de l'app elle-même.
 
+const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const { pathToFileURL } = require('url')
@@ -22,10 +23,52 @@ const ICON = path.join(__dirname, 'icon.png')
 // En dessous de cette durée, pas de notification de fin de session (jeu lancé puis fermé tout de suite).
 const MIN_SESSION_MS = 5 * 60_000
 
-// Nécessaire pour les notifications Windows (la version Store a déjà l'identité de son paquet).
-if (!process.windowsStore) app.setAppUserModelId('app.valorantaicoach.desktop')
-// Nouveau nom (Retake AI) : on garde le dossier de réglages de l'ancien nom pour ne rien perdre.
-if (!process.windowsStore) app.setPath('userData', path.join(app.getPath('appData'), 'Valorant AI Coach'))
+// Identifiant Windows de l'app (notifications, épinglage). Doit rester égal à build.appId du package.json.
+// La version Store a déjà l'identité de son paquet.
+const APP_ID = 'app.retakeai.desktop'
+const OLD_APP_ID = 'app.valorantaicoach.desktop' // ancien identifiant, encore présent chez les anciens utilisateurs
+const SHORTCUT_NAMES = ['Retake AI.lnk', 'Valorant AI Coach.lnk']
+if (!process.windowsStore) app.setAppUserModelId(APP_ID)
+if (!process.windowsStore) app.setPath('userData', userDataDir())
+
+// Dossier des réglages et de la session. Ancien nom : « Valorant AI Coach ».
+// On le renomme une seule fois en « Retake AI » ; si c'est impossible (dossier occupé),
+// on continue avec l'ancien : rien n'est perdu, et on réessaiera au prochain lancement.
+function userDataDir() {
+  const appData = app.getPath('appData')
+  const oldDir = path.join(appData, 'Valorant AI Coach')
+  const newDir = path.join(appData, 'Retake AI')
+  if (!fs.existsSync(oldDir)) return newDir
+  if (!fs.existsSync(newDir)) {
+    try { fs.renameSync(oldDir, newDir); return newDir } catch { return oldDir }
+  }
+  // Les deux existent : on garde celui qui contient vraiment une session.
+  return fs.existsSync(path.join(newDir, 'Local State')) ? newDir : oldDir
+}
+
+// Après la mise à jour, les raccourcis déjà créés gardent l'ancien identifiant Windows :
+// on les met à jour, sinon les notifications et l'icône épinglée ne seraient plus reliées à l'app.
+function fixShortcutIds() {
+  if (!app.isPackaged || process.windowsStore) return
+  const roaming = app.getPath('appData')
+  const dirs = [
+    path.join(roaming, 'Microsoft', 'Windows', 'Start Menu', 'Programs'),
+    app.getPath('desktop'),
+    path.join(roaming, 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar'),
+  ]
+  for (const dir of dirs) {
+    for (const name of SHORTCUT_NAMES) {
+      const link = path.join(dir, name)
+      try {
+        if (!fs.existsSync(link)) continue
+        const s = shell.readShortcutLink(link)
+        if (path.resolve(s.target).toLowerCase() !== process.execPath.toLowerCase()) continue
+        if (s.appUserModelId === APP_ID) continue
+        shell.writeShortcutLink(link, 'update', { appUserModelId: APP_ID })
+      } catch { /* raccourci illisible : on n'y touche pas */ }
+    }
+  }
+}
 
 let win = null
 let tray = null
@@ -47,6 +90,7 @@ if (!app.requestSingleInstanceLock()) {
 
 function start() {
   settings = settingsStore.load()
+  fixShortcutIds()
   applyOpenAtLogin()
   setupBridge()
   createWindow(!launchedAtLogin())
@@ -270,7 +314,10 @@ function applyOpenAtLogin() {
   // En mode développement (npm start) on ne touche pas au démarrage de Windows.
   // Version Store : le lancement avec Windows est déclaré dans le paquet et se règle dans Windows.
   if (!app.isPackaged || process.windowsStore) return
-  app.setLoginItemSettings({ openAtLogin: settings.openAtLogin, args: [HIDDEN_ARG] })
+  // Windows range ce réglage sous le nom de l'identifiant de l'app : on efface l'entrée de l'ancien
+  // identifiant pour que l'app ne soit pas lancée deux fois au démarrage.
+  app.setLoginItemSettings({ openAtLogin: false, name: OLD_APP_ID })
+  app.setLoginItemSettings({ openAtLogin: settings.openAtLogin, name: APP_ID, args: [HIDDEN_ARG] })
 }
 
 function onGameChange(running, durationMs) {
