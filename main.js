@@ -13,7 +13,7 @@ const settingsStore = require('./settings')
 const { watchValorant } = require('./watcher')
 const { startAutoUpdate } = require('./updater')
 
-const SITE_URL = 'https://valorant-ai-coach.vercel.app'
+const SITE_URL = 'https://retake-ai-coach.vercel.app'
 const SITE_ORIGIN = new URL(SITE_URL).origin
 // Sites qui doivent s'ouvrir DANS l'app (connexion Google, paiement Stripe, retour Supabase).
 // Tout autre lien s'ouvre dans le navigateur habituel.

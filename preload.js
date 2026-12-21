@@ -2,9 +2,10 @@
 // Uniquement sur le site Retake AI, jamais sur Google, Stripe, etc.
 const { contextBridge, ipcRenderer } = require('electron')
 
-const SITE_ORIGIN = 'https://valorant-ai-coach.vercel.app'
+// Nouvelle adresse du site, et l'ancienne (qui renvoie vers la nouvelle) au cas où.
+const SITE_ORIGINS = ['https://retake-ai-coach.vercel.app', 'https://valorant-ai-coach.vercel.app']
 
-if (location.origin === SITE_ORIGIN) {
+if (SITE_ORIGINS.includes(location.origin)) {
   contextBridge.exposeInMainWorld('vacDesktop', {
     version: ipcRenderer.sendSync('vac:version'),
     onGameState(cb) {
