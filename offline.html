@@ -27,7 +27,7 @@
   </div>
   <script>
     // Revient à la page qui n'a pas pu se charger (passée par l'app dans ?retry=).
-    const target = new URLSearchParams(location.search).get('retry') || 'https://retake-ai-coach.vercel.app/app/dashboard'
+    const target = new URLSearchParams(location.search).get('retry') || 'https://retakeai.fr/app/dashboard'
     const retry = () => { location.href = target }
     document.getElementById('retry').addEventListener('click', retry)
     // Nouvel essai automatique dès que la connexion revient.
